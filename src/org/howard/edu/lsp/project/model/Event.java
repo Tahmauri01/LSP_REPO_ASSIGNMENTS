@@ -75,4 +75,57 @@ public class Event implements Identifiable {
         this.dateTime = validDateTime;
         this.capacity = validCapacity;
     }
+
+    /**
+     * Closes the event to new registrations.
+     *
+     * @throws InvalidEventStateException if the event is not currently OPEN
+     */
+    public void close() {
+        if (status != EventStatus.OPEN) {
+            throw new InvalidEventStateException(
+                "Event " + id + " cannot be closed because it is " + status + "."
+            );
+        }
+        status = EventStatus.CLOSED;
+    }
+
+    /**
+     * Cancels the event.
+     *
+     * @throws InvalidEventStateException if the event is already CANCELED
+     */
+    public void cancel() {
+        if (status == EventStatus.CANCELED) {
+            throw new InvalidEventStateException(
+                "Event " + id + " is already canceled."
+            );
+        }
+        status = EventStatus.CANCELED;
+    }
+
+    /**
+     * Indicates whether the event is accepting registrations.
+     *
+     * @return {@code true} if the status is OPEN
+     */
+    public boolean isOpen() {
+        return status == EventStatus.OPEN;
+    }
+
+    /**
+     * Indicates whether the event's start time is at or before the given time.
+     *
+     * @param now the time to compare against
+     * @return {@code true} if the event has already started
+     */
+    public boolean hasStarted(LocalDateTime now) {
+        return !dateTime.isAfter(now);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public String getId() {
+        return id;
+    }
 }
