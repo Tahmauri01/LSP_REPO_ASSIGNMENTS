@@ -65,4 +65,31 @@ public class EventRegistrationSystem {
         this.attendees = new AttendeeService(attendeeRepository);
         this.registrations = new RegistrationService(events, attendees, registrationRepository, clock);
     }
+
+    /**
+     * Returns the service that manages events.
+     *
+     * @return the event service
+     */
+    public EventService events() {
+        return events;
+    }
+
+    /**
+     * Returns the service that manages attendees.
+     *
+     * @return the attendee service
+     */
+    public AttendeeService attendees() {
+        return attendees;
+    }
+
+    /**
+     * Returns the service that manages registrations and related queries.
+     *
+     * @return the registration service
+     */
+    public RegistrationService registrations() {
+        return registrations;
+    }
 }
