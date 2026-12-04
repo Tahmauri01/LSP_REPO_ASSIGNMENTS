@@ -182,4 +182,42 @@ public class Event implements Identifiable {
     public EventStatus getStatus() {
         return status;
     }
+
+    /**
+     * Two events are equal when they have the same identifier.
+     *
+     * @param other the object to compare with
+     * @return {@code true} if both are events with the same ID
+     */
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Event)) {
+            return false;
+        }
+        return id.equals(((Event) other).id);
+    }
+
+    /**
+     * Returns a hash code based on the identifier.
+     *
+     * @return the hash code
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    /**
+     * Returns a short description useful for logging and debugging.
+     *
+     * @return a string such as {@code Event[EV-1, Homecoming, OPEN]}
+     */
+    @Override
+    public String toString() {
+        return "Event[" + id + ", " + name + ", " + status + "]";
+    }
+
 }
