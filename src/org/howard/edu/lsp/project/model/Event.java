@@ -128,4 +128,58 @@ public class Event implements Identifiable {
     public String getId() {
         return id;
     }
+
+    /**
+     * Returns the event name.
+     *
+     * @return the name
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Returns the event description.
+     *
+     * @return the description
+     */
+    public String getDescription() {
+        return description;
+    }
+
+    /**
+     * Returns the event location.
+     *
+     * @return the location
+     */
+    public String getLocation() {
+        return location;
+    }
+
+    /**
+     * Returns the date and time the event starts.
+     *
+     * @return the start date and time
+     */
+    public LocalDateTime getDateTime() {
+        return dateTime;
+    }
+
+    /**
+     * Returns the maximum number of attendees.
+     *
+     * @return the capacity
+     */
+    public int getCapacity() {
+        return capacity;
+    }
+
+    /**
+     * Returns the current status.
+     *
+     * @return the status
+     */
+    public EventStatus getStatus() {
+        return status;
+    }
 }
