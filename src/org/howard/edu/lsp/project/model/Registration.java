@@ -51,4 +51,55 @@ public class Registration implements Identifiable {
         status = RegistrationStatus.CANCELED;
     }
 
+    /**
+     * Indicates whether this registration currently holds a seat.
+     *
+     * @return {@code true} if the status is ACTIVE
+     */
+    public boolean isActive() {
+        return status == RegistrationStatus.ACTIVE;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    public String getId() {
+        return id;
+    }
+
+    /**
+     * Returns the registered attendee.
+     *
+     * @return the attendee
+     */
+    public Attendee getAttendee() {
+        return attendee;
+    }
+
+    /**
+     * Returns the event registered for.
+     *
+     * @return the event
+     */
+    public Event getEvent() {
+        return event;
+    }
+
+    /**
+     * Returns when the registration was made.
+     *
+     * @return the registration timestamp
+     */
+    public LocalDateTime getTimestamp() {
+        return timestamp;
+    }
+
+    /**
+     * Returns the current status.
+     *
+     * @return the status
+     */
+    public RegistrationStatus getStatus() {
+        return status;
+    }
+
 }
