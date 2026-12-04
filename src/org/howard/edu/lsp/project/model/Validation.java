@@ -50,4 +50,20 @@ public class Validation {
         }
         return value;
     }
+
+    /**
+     * Ensures an email address is present and well formed, returning it
+     * trimmed and lower-cased.
+     *
+     * @param email the email address to check
+     * @return the normalized email address
+     * @throws InvalidInputException if the address is missing or malformed
+     */
+    public static String requireEmail(String email) {
+        String trimmed = requireText(email, "Email");
+        if (!EMAIL.matcher(trimmed).matches()) {
+            throw new InvalidInputException("Email '" + trimmed + "' is not a valid email address.");
+        }
+        return trimmed.toLowerCase();
+    }
 }
