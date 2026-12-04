@@ -19,4 +19,20 @@ public class Attendee implements Identifiable {
     /** Email address (lower-case). */
     private final String email;
 
+    /**
+     * Creates a new attendee.
+     *
+     * @param id unique attendee identifier (for example a Howard student ID)
+     * @param firstName first name
+     * @param lastName last name
+     * @param email email address; stored lower-cased
+     * @throws org.howard.edu.lsp.project.exception.InvalidInputException if any value is missing or invalid
+     */
+    public Attendee(String id, String firstName, String lastName, String email) {
+        this.id = Validation.requireText(id, "Attendee ID");
+        this.firstName = Validation.requireText(firstName, "First name");
+        this.lastName = Validation.requireText(lastName, "Last name");
+        this.email = Validation.requireEmail(email);
+    }
+
 }
