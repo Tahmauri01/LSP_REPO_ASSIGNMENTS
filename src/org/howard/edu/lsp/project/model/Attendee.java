@@ -1,5 +1,7 @@
 package org.howard.edu.lsp.project.model;
 
-public class Attendee {
+import java.util.Objects;
+
+public class Attendee implements Identifiable {
     
 }
