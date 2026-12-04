@@ -17,5 +17,51 @@ import org.howard.edu.lsp.project.model.Identifiable;
  */
 
 public class Repository {
-    
+
+    /**
+     * Stores a new object.
+     *
+     * @param item the object to store
+     * @return {@code true} if it was added, {@code false} if an object with the
+     *         same identifier already exists (nothing is changed in that case)
+     */
+    boolean add(T item);
+
+    /**
+     * Looks up an object by identifier.
+     *
+     * @param id the identifier
+     * @return the object, or an empty {@code Optional} if none exists
+     */
+    Optional<T> findById(String id);
+
+    /**
+     * Indicates whether an object with the given identifier exists.
+     *
+     * @param id the identifier
+     * @return {@code true} if it exists
+     */
+    boolean exists(String id);
+
+    /**
+     * Returns every stored object in insertion order.
+     *
+     * @return an unmodifiable list of objects
+     */
+    List<T> findAll();
+
+    /**
+     * Returns every stored object that satisfies a condition, in insertion order.
+     *
+     * @param condition the condition to test
+     * @return an unmodifiable list of matching objects
+     */
+    List<T> findWhere(Predicate<T> condition);
+
+    /**
+     * Returns the number of stored objects.
+     *
+     * @return the count
+     */
+    int size();
 }
