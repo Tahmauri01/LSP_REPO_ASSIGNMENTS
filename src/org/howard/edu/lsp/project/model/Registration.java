@@ -11,4 +11,44 @@ import org.howard.edu.lsp.project.exception.InvalidRegistrationStateException;
  */
 public class Registration implements Identifiable {
     
+    /** Unique identifier. */
+    private final String id;
+    /** The attendee who registered. */
+    private final Attendee attendee;
+    /** The event registered for. */
+    private final Event event;
+    /** When the registration was made. */
+    private final LocalDateTime timestamp;
+    /** Current status. */
+    private RegistrationStatus status;
+
+    /**
+     * Creates a new {@link RegistrationStatus#ACTIVE} registration.
+     *
+     * @param id unique registration identifier
+     * @param attendee the attendee who is registering
+     * @param event the event being registered for
+     * @param timestamp when the registration was made
+     * @throws org.howard.edu.lsp.project.exception.InvalidInputException if any value is missing
+     */
+    public Registration(String id, Attendee attendee, Event event, LocalDateTime timestamp) {
+        this.id = Validation.requireText(id, "Registration ID");
+        this.attendee = Validation.requireNonNull(attendee, "Attendee");
+        this.event = Validation.requireNonNull(event, "Event");
+        this.timestamp = Validation.requireNonNull(timestamp, "Registration timestamp");
+        this.status = RegistrationStatus.ACTIVE;
+    }
+
+    /**
+     * Cancels this registration, releasing the attendee's seat.
+     *
+     * @throws InvalidRegistrationStateException if it is already canceled
+     */
+    public void cancel() {
+        if (status == RegistrationStatus.CANCELED) {
+            throw new InvalidRegistrationStateException("Registration " + id + " is already canceled.");
+        }
+        status = RegistrationStatus.CANCELED;
+    }
+
 }
