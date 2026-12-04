@@ -102,4 +102,41 @@ public class Registration implements Identifiable {
         return status;
     }
 
+    /**
+     * Two registrations are equal when they have the same identifier.
+     *
+     * @param other the object to compare with
+     * @return {@code true} if both are registrations with the same ID
+     */
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Registration)) {
+            return false;
+        }
+        return id.equals(((Registration) other).id);
+    }
+
+    /**
+     * Returns a hash code based on the identifier.
+     *
+     * @return the hash code
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    /**
+     * Returns a short description useful for logging and debugging.
+     *
+     * @return a string such as {@code Registration[R-1, A-1 -> EV-1, ACTIVE]}
+     */
+    @Override
+    public String toString() {
+        return "Registration[" + id + ", " + attendee.getId() + " -> " + event.getId() + ", " + status + "]";
+    }
+
 }
