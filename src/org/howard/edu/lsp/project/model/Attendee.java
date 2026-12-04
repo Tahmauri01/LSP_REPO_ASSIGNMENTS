@@ -35,4 +35,46 @@ public class Attendee implements Identifiable {
         this.email = Validation.requireEmail(email);
     }
 
+    /** {@inheritDoc} */
+    @Override
+    public String getId() {
+        return id;
+    }
+
+    /**
+     * Returns the first name.
+     *
+     * @return the first name
+     */
+    public String getFirstName() {
+        return firstName;
+    }
+
+    /**
+     * Returns the last name.
+     *
+     * @return the last name
+     */
+    public String getLastName() {
+        return lastName;
+    }
+
+    /**
+     * Returns the first and last name separated by a space.
+     *
+     * @return the full name
+     */
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
+
+    /**
+     * Returns the email address.
+     *
+     * @return the email address
+     */
+    public String getEmail() {
+        return email;
+    }
+
 }
