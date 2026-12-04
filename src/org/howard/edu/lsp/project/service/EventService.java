@@ -78,4 +78,113 @@ public class EventService {
         return events.findById(id)
                 .orElseThrow(() -> new EventNotFoundException("No event found with ID " + id + "."));
     }
+
+    /**
+     * Returns every event in the order created.
+     *
+     * @return an unmodifiable list of events
+     */
+    public List<Event> getAllEvents() {
+        return events.findAll();
+    }
+
+    /**
+     * Returns every event with the given status.
+     *
+     * @param status the status to filter by
+     * @return an unmodifiable list of matching events
+     */
+    public List<Event> getEventsByStatus(EventStatus status) {
+        return events.findWhere(event -> event.getStatus() == status);
+    }
+
+    /**
+     * Modifies an event's details. Allowed only before the event date, only
+     * for events that are not canceled, and only if the new capacity can
+     * still hold everyone already registered.
+     *
+     * @param id the event identifier
+     * @param name new name
+     * @param description new description
+     * @param location new location
+     * @param dateTime new start date and time; must be in the future
+     * @param capacity new capacity
+     * @return the updated event
+     * @throws EventNotFoundException if no such event exists
+     * @throws InvalidEventStateException if the event has started, is canceled,
+     *         or the new capacity is below the number of active registrations
+     * @throws InvalidInputException if any new value is missing or invalid
+     */
+    public Event updateEvent(String id, String name, String description, String location,
+                             LocalDateTime dateTime, int capacity) {
+        Event event = getEvent(id);
+        if (event.getStatus() == EventStatus.CANCELED) {
+            throw new InvalidEventStateException("Event " + id + " is canceled and cannot be modified.");
+        }
+        if (event.hasStarted(now())) {
+            throw new InvalidEventStateException(
+                    "Event " + id + " can no longer be modified because its date has passed.");
+        }
+        if (dateTime != null) {
+            requireFutureDate(dateTime);
+        }
+        int seatsInUse = countActiveRegistrations(event.getId());
+        if (capacity > 0 && capacity < seatsInUse) {
+            throw new InvalidEventStateException("Capacity cannot be lowered to " + capacity + " because "
+                    + seatsInUse + " attendees are already registered.");
+        }
+        event.updateDetails(name, description, location, dateTime, capacity);
+        return event;
+    }
+
+    /**
+     * Closes an event so it accepts no further registrations.
+     *
+     * @param id the event identifier
+     * @return the closed event
+     * @throws EventNotFoundException if no such event exists
+     * @throws InvalidEventStateException if the event is not OPEN
+     */
+    public Event closeEvent(String id) {
+        Event event = getEvent(id);
+        event.close();
+        return event;
+    }
+
+    /**
+     * Cancels an event. Existing registrations are kept for the record so
+     * attendees can still see the event (marked CANCELED) in their list.
+     *
+     * @param id the event identifier
+     * @return the canceled event
+     * @throws EventNotFoundException if no such event exists
+     * @throws InvalidEventStateException if the event is already canceled
+     */
+    public Event cancelEvent(String id) {
+        Event event = getEvent(id);
+        event.cancel();
+        return event;
+    }
+
+    /**
+     * Counts the ACTIVE registrations for an event.
+     *
+     * @param eventId the event identifier
+     * @return the number of seats in use
+     */
+    public int countActiveRegistrations(String eventId) {
+        return registrations.findWhere(r -> r.isActive() && r.getEvent().getId().equals(eventId)).size();
+    }
+
+    /**
+     * Returns how many seats are still available at an event.
+     *
+     * @param eventId the event identifier
+     * @return capacity minus active registrations
+     * @throws EventNotFoundException if no such event exists
+     */
+    public int getAvailableSeats(String eventId) {
+        Event event = getEvent(eventId);
+        return event.getCapacity() - countActiveRegistrations(event.getId());
+    }
 }
