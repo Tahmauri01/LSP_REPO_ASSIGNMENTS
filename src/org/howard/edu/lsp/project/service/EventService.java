@@ -187,4 +187,25 @@ public class EventService {
         Event event = getEvent(eventId);
         return event.getCapacity() - countActiveRegistrations(event.getId());
     }
+
+    /**
+     * Returns the current time according to the injected clock.
+     *
+     * @return the current date and time
+     */
+    private LocalDateTime now() {
+        return LocalDateTime.now(clock);
+    }
+
+    /**
+     * Ensures a date and time lies in the future.
+     *
+     * @param dateTime the date and time to check
+     * @throws InvalidInputException if it is now or in the past
+     */
+    private void requireFutureDate(LocalDateTime dateTime) {
+        if (!dateTime.isAfter(now())) {
+            throw new InvalidInputException("Event date and time must be in the future.");
+        }
+    }
 }
