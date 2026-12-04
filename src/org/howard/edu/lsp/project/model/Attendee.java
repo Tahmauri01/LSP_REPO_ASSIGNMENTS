@@ -77,4 +77,41 @@ public class Attendee implements Identifiable {
         return email;
     }
 
+    /**
+     * Two attendees are equal when they have the same identifier.
+     *
+     * @param other the object to compare with
+     * @return {@code true} if both are attendees with the same ID
+     */
+    @Override
+    public boolean equals(Object other) {
+        if (this == other) {
+            return true;
+        }
+        if (!(other instanceof Attendee)) {
+            return false;
+        }
+        return id.equals(((Attendee) other).id);
+    }
+
+    /**
+     * Returns a hash code based on the identifier.
+     *
+     * @return the hash code
+     */
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    /**
+     * Returns a short description useful for logging and debugging.
+     *
+     * @return a string such as {@code Attendee[A-1, Ada Lovelace]}
+     */
+    @Override
+    public String toString() {
+        return "Attendee[" + id + ", " + getFullName() + "]";
+    }
+
 }
