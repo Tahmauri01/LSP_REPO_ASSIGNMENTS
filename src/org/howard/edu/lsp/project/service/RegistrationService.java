@@ -136,4 +136,43 @@ public class RegistrationService {
         return getActiveRegistrationsForAttendee(attendeeId).stream().map(Registration::getEvent).toList();
     }
 
+    /**
+     * Lists an attendee's ACTIVE registrations, which carry the registration
+     * ID needed to cancel one.
+     *
+     * @param attendeeId the attendee identifier
+     * @return the active registrations in registration order
+     * @throws org.howard.edu.lsp.project.exception.AttendeeNotFoundException if the attendee does not exist
+     */
+    public List<Registration> getActiveRegistrationsForAttendee(String attendeeId) {
+        Attendee attendee = attendeeService.getAttendee(attendeeId);
+        return registrations.findWhere(r -> r.isActive() && r.getAttendee().equals(attendee));
+    }
+
+    /**
+     * Finds the attendee's ACTIVE registration for an event, if any.
+     *
+     * @param attendeeId the attendee identifier
+     * @param eventId the event identifier
+     * @return the registration, or {@code null} if none exists
+     */
+    private Registration findActive(String attendeeId, String eventId) {
+        return registrations.findWhere(r -> r.isActive()
+                        && r.getAttendee().getId().equals(attendeeId)
+                        && r.getEvent().getId().equals(eventId))
+                .stream().findFirst().orElse(null);
+    }
+
+    /**
+     * Generates the next unused registration identifier, such as {@code R-0001}.
+     *
+     * @return a new registration identifier
+     */
+    private String nextId() {
+        String id;
+        do {
+            id = String.format("R-%04d", nextNumber.getAndIncrement());
+        } while (registrations.exists(id));
+        return id;
+    }
 }
