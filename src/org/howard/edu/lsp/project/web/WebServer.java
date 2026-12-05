@@ -108,4 +108,51 @@ public class WebServer {
         return value == null || value.isBlank() ? fallback : value;
     }
 
+    /**
+     * Adds a few sample events so the app is not empty on first run. Dates
+     * are relative to today so they are always in the future.
+     *
+     * @param system the system to fill
+     */
+    static void seedDemoData(EventRegistrationSystem system) {
+        LocalDate today = LocalDate.now();
+        var events = system.events();
+        events.createEvent("YARDFEST", "Homecoming Yardfest",
+                "Live performances, food trucks and student organizations on the Yard.",
+                "The Yard", at(today.plusDays(9), 13, 0), 500);
+        events.createEvent("CAREER-TECH", "Tech Career Fair",
+                "Meet recruiters for internships and full-time roles in software, data and cybersecurity.",
+                "Blackburn Center Ballroom", at(today.plusDays(14), 10, 0), 250);
+        events.createEvent("CODE-NIGHT", "Bison Code Night",
+                "Pair-programming session and pizza. Bring a laptop and a project.",
+                "Lee Hall, Room 1112", at(today.plusDays(4), 18, 30), 3);
+        events.createEvent("CHAPEL-LECTURE", "Andrew Rankin Chapel Lecture",
+                "Guest lecture on leadership and service, followed by a reception.",
+                "Andrew Rankin Memorial Chapel", at(today.plusDays(21), 11, 0), 120);
+        events.createEvent("STUDY-ABROAD", "Study Abroad Info Session",
+                "Learn about exchange programs, scholarships and application deadlines.",
+                "Founders Library, Browsing Room", at(today.plusDays(6), 15, 0), 40);
+        events.createEvent("STEP-SHOW", "Greek Step Show",
+                "Annual step show. Registration has closed; tickets were limited.",
+                "Burr Gymnasium", at(today.plusDays(11), 19, 0), 800);
+        events.closeEvent("STEP-SHOW");
+
+        system.attendees().createAttendee("@02900001", "Jordan", "Ellis", "jordan.ellis@bison.howard.edu");
+        system.attendees().createAttendee("@02900002", "Maya", "Brooks", "maya.brooks@bison.howard.edu");
+        system.registrations().register("@02900002", "CODE-NIGHT");
+        system.registrations().register("@02900001", "YARDFEST");
+    }
+
+    /**
+     * Combines a date with a clock time.
+     *
+     * @param date the date
+     * @param hour the hour (0&ndash;23)
+     * @param minute the minute
+     * @return the date-time
+     */
+    private static LocalDateTime at(LocalDate date, int hour, int minute) {
+        return LocalDateTime.of(date, LocalTime.of(hour, minute));
+    }
+
 }
