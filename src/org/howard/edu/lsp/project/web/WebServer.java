@@ -46,4 +46,66 @@ public class WebServer {
         server.createContext("/", new StaticHandler());
         server.setExecutor(Executors.newFixedThreadPool(16));
     }
+
+    /**
+     * Starts accepting requests.
+     */
+    public void start() {
+        server.start();
+    }
+
+    /**
+     * Stops the server immediately.
+     */
+    public void stop() {
+        server.stop(0);
+    }
+
+    /**
+     * Returns the port the server is listening on.
+     *
+     * @return the port
+     */
+    public int getPort() {
+        return server.getAddress().getPort();
+    }
+
+    /**
+     * Starts the web application.
+     *
+     * @param args not used
+     * @throws IOException if the server cannot start
+     */
+    public static void main(String[] args) throws IOException {
+        // Azure App Service (Java SE) passes its port as -Dserver.port=80;
+        // other hosts commonly use a PORT environment variable.
+        int port = Integer.parseInt(envOrDefault("PORT", System.getProperty("server.port", "8080")));
+        String adminKey = System.getenv("ADMIN_KEY");
+        if (adminKey == null || adminKey.isBlank()) {
+            byte[] random = new byte[12];
+            new SecureRandom().nextBytes(random);
+            adminKey = HexFormat.of().formatHex(random);
+            System.out.println("ADMIN_KEY not set. Generated staff key for this run: " + adminKey);
+        }
+        EventRegistrationSystem system = new EventRegistrationSystem();
+        if (!"false".equalsIgnoreCase(envOrDefault("SEED_DEMO_DATA", "true"))) {
+            seedDemoData(system);
+        }
+        WebServer web = new WebServer(system, port, adminKey);
+        web.start();
+        System.out.println("Howard Event Registration running at http://localhost:" + web.getPort());
+    }
+
+    /**
+     * Reads an environment variable.
+     *
+     * @param name the variable name
+     * @param fallback value used when the variable is unset or blank
+     * @return the value
+     */
+    private static String envOrDefault(String name, String fallback) {
+        String value = System.getenv(name);
+        return value == null || value.isBlank() ? fallback : value;
+    }
+
 }
