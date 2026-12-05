@@ -27,7 +27,7 @@ import org.howard.edu.lsp.project.EventRegistrationSystem;
  *   <li>{@code SEED_DEMO_DATA} &ndash; set to {@code false} to start empty</li>
  * </ul>
  */
-public class WebServer {
+public final class WebServer {
 
     /** The underlying JDK HTTP server. */
     private final HttpServer server;
