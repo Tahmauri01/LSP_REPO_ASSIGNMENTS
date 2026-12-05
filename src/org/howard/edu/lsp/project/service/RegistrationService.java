@@ -100,4 +100,40 @@ public class RegistrationService {
         return registration;
     }
 
+    /**
+     * Retrieves a registration by identifier.
+     *
+     * @param registrationId the registration identifier
+     * @return the registration
+     * @throws RegistrationNotFoundException if no such registration exists
+     */
+    public Registration getRegistration(String registrationId) {
+        return registrations.findById(registrationId).orElseThrow(
+                () -> new RegistrationNotFoundException("No registration found with ID " + registrationId + "."));
+    }
+
+    /**
+     * Lists the attendees with an ACTIVE registration for an event.
+     *
+     * @param eventId the event identifier
+     * @return the registered attendees in registration order
+     * @throws org.howard.edu.lsp.project.exception.EventNotFoundException if the event does not exist
+     */
+    public List<Attendee> getAttendeesForEvent(String eventId) {
+        Event event = eventService.getEvent(eventId);
+        return registrations.findWhere(r -> r.isActive() && r.getEvent().equals(event))
+                .stream().map(Registration::getAttendee).toList();
+    }
+
+    /**
+     * Lists the events for which an attendee holds an ACTIVE registration.
+     *
+     * @param attendeeId the attendee identifier
+     * @return the events in registration order
+     * @throws org.howard.edu.lsp.project.exception.AttendeeNotFoundException if the attendee does not exist
+     */
+    public List<Event> getEventsForAttendee(String attendeeId) {
+        return getActiveRegistrationsForAttendee(attendeeId).stream().map(Registration::getEvent).toList();
+    }
+
 }
