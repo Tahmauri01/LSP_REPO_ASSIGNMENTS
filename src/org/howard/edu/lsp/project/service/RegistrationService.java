@@ -35,4 +35,69 @@ public class RegistrationService {
     /** Next number to try when generating a registration ID. */
     private final AtomicInteger nextNumber = new AtomicInteger(1);
 
+    /**
+     * Creates the service.
+     *
+     * @param eventService used to look up events and count seats
+     * @param attendeeService used to look up attendees
+     * @param registrations where registrations are stored
+     * @param clock source of registration timestamps
+     */
+    public RegistrationService(EventService eventService, AttendeeService attendeeService,
+                               Repository<Registration> registrations, Clock clock) {
+        this.eventService = eventService;
+        this.attendeeService = attendeeService;
+        this.registrations = registrations;
+        this.clock = clock;
+    }
+
+    /**
+     * Registers an attendee for an event. Succeeds only when the attendee
+     * exists, the event exists, the event is OPEN, the attendee is not already
+     * registered, and a seat is available.
+     *
+     * <p>Synchronized so two simultaneous requests can never take the last seat.</p>
+     *
+     * @param attendeeId the attendee identifier
+     * @param eventId the event identifier
+     * @return the new ACTIVE registration
+     * @throws org.howard.edu.lsp.project.exception.AttendeeNotFoundException if the attendee does not exist
+     * @throws org.howard.edu.lsp.project.exception.EventNotFoundException if the event does not exist
+     * @throws EventNotOpenException if the event is CLOSED or CANCELED
+     * @throws DuplicateRegistrationException if the attendee is already registered
+     * @throws EventFullException if the event is at capacity
+     */
+    public synchronized Registration register(String attendeeId, String eventId) {
+        Attendee attendee = attendeeService.getAttendee(attendeeId);
+        Event event = eventService.getEvent(eventId);
+        if (!event.isOpen()) {
+            throw new EventNotOpenException("Event " + event.getId() + " is " + event.getStatus()
+                    + " and is not accepting registrations.");
+        }
+        if (findActive(attendee.getId(), event.getId()) != null) {
+            throw new DuplicateRegistrationException(attendee.getFullName()
+                    + " is already registered for " + event.getName() + ".");
+        }
+        if (eventService.countActiveRegistrations(event.getId()) >= event.getCapacity()) {
+            throw new EventFullException(event.getName() + " is full (capacity " + event.getCapacity() + ").");
+        }
+        Registration registration = new Registration(nextId(), attendee, event, LocalDateTime.now(clock));
+        registrations.add(registration);
+        return registration;
+    }
+
+    /**
+     * Cancels a registration, making its seat available again.
+     *
+     * @param registrationId the registration identifier
+     * @return the canceled registration
+     * @throws RegistrationNotFoundException if no such registration exists
+     * @throws org.howard.edu.lsp.project.exception.InvalidRegistrationStateException if it is already canceled
+     */
+    public synchronized Registration cancelRegistration(String registrationId) {
+        Registration registration = getRegistration(registrationId);
+        registration.cancel();
+        return registration;
+    }
+
 }
