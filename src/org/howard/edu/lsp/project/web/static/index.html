@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bison Events · Howard University Event Registration</title>
+<style>
+  :root {
+    --navy: #003a63;
+    --navy-deep: #002642;
+    --red: #e51937;
+    --paper: #f7f5f0;
+    --card: #ffffff;
+    --ink: #1b2430;
+    --muted: #5d6877;
+    --line: #e3dfd6;
+    --ok: #1d7a4a;
+    --warn: #a35a00;
+    --radius: 10px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
+  button, input, textarea { font: inherit; color: inherit; }
+  a { color: var(--navy); }
+
+  header { background: var(--navy); color: #fff; border-bottom: 4px solid var(--red); }
+  .bar { max-width: 1120px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .brand { display: flex; flex-direction: column; line-height: 1.15; margin-right: auto; }
+  .brand b { font: 600 26px/1.1 var(--serif); letter-spacing: .2px; }
+  .brand small { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+  nav { display: flex; gap: 4px; }
+  nav button { background: none; border: 0; color: #fff; opacity: .75; padding: 8px 14px; border-radius: 999px; cursor: pointer; }
+  nav button:hover { opacity: 1; background: rgba(255,255,255,.08); }
+  nav button[aria-selected="true"] { opacity: 1; background: rgba(255,255,255,.16); }
+  .who { font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .who .btn { padding: 6px 12px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 80px; }
+  h1 { font: 600 30px/1.2 var(--serif); margin: 0 0 4px; }
+  h2 { font: 600 20px/1.3 var(--serif); margin: 0 0 12px; }
+  .lede { color: var(--muted); margin: 0 0 22px; }
+
+  .btn { border: 1px solid var(--navy); background: var(--navy); color: #fff; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .btn:hover { background: var(--navy-deep); }
+  .btn.ghost { background: transparent; color: var(--navy); }
+  .btn.ghost:hover { background: rgba(0,58,99,.06); }
+  .btn.light { background: #fff; color: var(--navy); border-color: #fff; }
+  .btn.danger { background: transparent; color: var(--red); border-color: var(--red); }
+  .btn.danger:hover { background: rgba(229,25,55,.06); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.small { padding: 4px 10px; font-size: 13px; }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+  .search { flex: 1 1 240px; max-width: 360px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .chip { border: 1px solid var(--line); background: #fff; padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+  .chip[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; grid-template-columns: 64px 1fr; gap: 16px; }
+  .date { text-align: center; border-radius: 8px; background: var(--paper); padding: 8px 0; align-self: start; }
+  .date .m { display: block; font-size: 11px; letter-spacing: .12em; color: var(--red); font-weight: 700; }
+  .date .d { display: block; font: 600 26px/1 var(--serif); color: var(--navy); margin: 2px 0; }
+  .date .t { display: block; font-size: 11px; color: var(--muted); }
+  .card h3 { margin: 0 0 2px; font: 600 17px/1.3 var(--serif); }
+  .meta { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .desc { margin: 0 0 12px; font-size: 14px; }
+  .seats { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .meter { height: 6px; background: #ece8df; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .meter i { display: block; height: 100%; background: var(--navy); }
+  .meter i.hot { background: var(--red); }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .status { font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 3px 8px; border-radius: 4px; }
+  .status.OPEN { background: #e3f1e9; color: var(--ok); }
+  .status.CLOSED { background: #fbeedd; color: var(--warn); }
+  .status.CANCELED { background: #fde4e8; color: var(--red); }
+  .status.REG { background: #e6eef5; color: var(--navy); }
+
+  .empty { background: #fff; border: 1px dashed var(--line); border-radius: var(--radius); padding: 36px; text-align: center; color: var(--muted); }
+
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+  .form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+  .form .wide { grid-column: 1 / -1; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  label input, label textarea { font-weight: 400; color: var(--ink); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  label input:focus, label textarea:focus, .search:focus { outline: 2px solid rgba(0,58,99,.35); border-color: var(--navy); }
+  textarea { resize: vertical; min-height: 64px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  td .actions { flex-wrap: nowrap; }
+  .table-wrap { overflow-x: auto; }
+
+  dialog { border: 0; border-radius: 12px; padding: 0; width: min(480px, 92vw); box-shadow: 0 20px 60px rgba(0,20,40,.35); }
+  dialog::backdrop { background: rgba(0,26,48,.45); }
+  .dlg-head { background: var(--navy); color: #fff; padding: 16px 20px; border-bottom: 3px solid var(--red); }
+  .dlg-head h2 { margin: 0; color: #fff; }
+  .dlg-body { padding: 20px; display: grid; gap: 12px; }
+  .dlg-foot { padding: 0 20px 20px; display: flex; gap: 8px; justify-content: flex-end; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0; }
+
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 8px; opacity: 0; transition: .2s; pointer-events: none; max-width: 90vw; font-size: 14px; }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+  #toast.err { background: var(--red); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 640px) {
+    .bar { padding: 14px 16px; gap: 12px; }
+    main { padding: 20px 16px 60px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><small>Howard University · Student Affairs</small><b>Bison Events</b></div>
+    <nav role="tablist">
+      <button role="tab" data-view="events" aria-selected="true">Events</button>
+      <button role="tab" data-view="mine" aria-selected="false">My events</button>
+      <button role="tab" data-view="staff" aria-selected="false">Staff</button>
+    </nav>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+
+<main>
+  <!-- Browse events -->
+  <section id="view-events">
+    <h1>Upcoming events</h1>
+    <p class="lede">Find something happening on campus and save your seat.</p>
+    <div class="toolbar">
+      <input class="search" id="q" type="search" placeholder="Search by name, place or keyword" aria-label="Search events">
+      <button class="chip" data-filter="OPEN" aria-pressed="true">Open for registration</button>
+      <button class="chip" data-filter="ALL" aria-pressed="false">All events</button>
+    </div>
+    <div class="grid" id="event-grid"></div>
+  </section>
+
+  <!-- My registrations -->
+  <section id="view-mine" hidden>
+    <h1>My events</h1>
+    <p class="lede" id="mine-lede">Events you are registered for.</p>
+    <div class="grid" id="mine-grid"></div>
+  </section>
+
+  <!-- Staff -->
+  <section id="view-staff" hidden>
+    <h1>Event management</h1>
+    <p class="lede">For Student Affairs staff. Enter the staff key to create, edit, close or cancel events.</p>
+
+    <div class="panel" id="key-panel">
+      <form id="key-form" class="toolbar" style="margin:0">
+        <label style="flex:1 1 260px;max-width:360px">Staff key<input id="key" type="password" autocomplete="off" required></label>
+        <button class="btn" style="align-self:flex-end">Unlock</button>
+      </form>
+    </div>
+
+    <div id="staff-tools" hidden>
+      <div class="panel">
+        <h2 id="event-form-title">Create an event</h2>
+        <form id="event-form" class="form">
+          <label>Event ID<input name="id" required placeholder="e.g. HOMECOMING-26" maxlength="40"></label>
+          <label>Name<input name="name" required maxlength="120"></label>
+          <label>Location<input name="location" required maxlength="120"></label>
+          <label>Date and time<input name="dateTime" type="datetime-local" required></label>
+          <label>Capacity<input name="capacity" type="number" min="1" required></label>
+          <label class="wide">Description<textarea name="description" required maxlength="1000"></textarea></label>
+          <div class="actions wide">
+            <button class="btn" id="event-submit">Create event</button>
+            <button class="btn ghost" type="button" id="event-reset" hidden>Cancel editing</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>All events</h2>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Event</th><th>When</th><th>Seats</th><th>Status</th><th></th></tr></thead>
+          <tbody id="staff-rows"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Sign-in / profile dialog -->
+<dialog id="signin">
+  <form id="signin-form" method="dialog">
+    <div class="dlg-head"><h2>Sign in</h2></div>
+    <div class="dlg-body">
+      <p class="hint" id="signin-hint">Enter your Howard student ID. New here? We'll set up your attendee profile.</p>
+      <label>Student ID<input id="sid" required placeholder="@029XXXXX" autocomplete="username"></label>
+      <div id="profile-fields" hidden style="display:grid;gap:12px">
+        <label>First name<input id="first"></label>
+        <label>Last name<input id="last"></label>
+        <label>Email<input id="email" type="email" placeholder="name@bison.howard.edu"></label>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn ghost" type="button" id="signin-cancel">Close</button>
+      <button class="btn" id="signin-submit">Continue</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Roster dialog -->
+<dialog id="roster">
+  <div class="dlg-head"><h2 id="roster-title">Attendees</h2></div>
+  <div class="dlg-body" id="roster-body"></div>
+  <div class="dlg-foot"><button class="btn" type="button" onclick="this.closest('dialog').close()">Done</button></div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const state = {
+  events: [],
+  mine: [],
+  me: null,
+  filter: "OPEN",
+  query: "",
+  staffKey: sessionStorage.getItem("staffKey") || "",
+  editing: null
+};
+
+// ---------- helpers ----------
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+function when(iso) {
+  const d = new Date(iso);
+  return {
+    m: MONTHS[d.getMonth()], d: d.getDate(),
+    t: d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+    long: d.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+  };
+}
+
+async function api(path, { method = "GET", body, admin = false } = {}) {
+  const headers = {};
+  if (admin) headers["X-Admin-Key"] = state.staffKey;
+  const opts = { method, headers };
+  if (body) { opts.body = new URLSearchParams(body); }
+  const res = await fetch("/api" + path, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const e = new Error(data.error || "Request failed"); e.status = res.status; throw e; }
+  return data;
+}
+
+let toastTimer;
+function toast(msg, isError = false) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "show" + (isError ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (t.className = ""), 3200);
+}
+
+// ---------- identity ----------
+function renderWho() {
+  const who = $("#who");
+  if (state.me) {
+    who.innerHTML = `<span>${esc(state.me.firstName)} ${esc(state.me.lastName)}</span>
+      <button class="btn light small" id="signout">Sign out</button>`;
+    $("#signout").onclick = () => { state.me = null; localStorage.removeItem("attendeeId"); state.mine = []; renderAll(); };
+  } else {
+    who.innerHTML = `<button class="btn light small" id="signin-open">Sign in</button>`;
+    $("#signin-open").onclick = () => openSignIn();
+  }
+}
+
+let afterSignIn = null;
+function openSignIn(then) {
+  afterSignIn = then || null;
+  $("#profile-fields").hidden = true;
+  $("#signin-hint").textContent = "Enter your Howard student ID. New here? We'll set up your attendee profile.";
+  $("#signin-submit").textContent = "Continue";
+  $("#signin-form").reset();
+  $("#signin").showModal();
+  $("#sid").focus();
+}
+$("#signin-cancel").onclick = () => $("#signin").close();
+
+$("#signin-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const id = $("#sid").value.trim();
+  if (!id) return;
+  try {
+    if ($("#profile-fields").hidden) {
+      try {
+        state.me = await api("/attendees/" + encodeURIComponent(id));
+      } catch (e) {
+        if (e.status !== 404) throw e;
+        $("#profile-fields").hidden = false;
+        $("#signin-hint").textContent = "We don't have a profile for that ID yet. Add your details to create one.";
+        $("#signin-submit").textContent = "Create profile";
+        $("#first").required = $("#last").required = $("#email").required = true;
+        $("#first").focus();
+        return;
+      }
+    } else {
+      state.me = await api("/attendees", { method: "POST",
+        body: { id, firstName: $("#first").value, lastName: $("#last").value, email: $("#email").value } });
+      toast("Profile created. Welcome, " + state.me.firstName + "!");
+    }
+    localStorage.setItem("attendeeId", state.me.id);
+    $("#signin").close();
+    await loadMine();
+    renderAll();
+    if (afterSignIn) { const f = afterSignIn; afterSignIn = null; f(); }
+  } catch (e) { toast(e.message, true); }
+});
+
+// ---------- data ----------
+async function loadEvents() { state.events = await api("/events"); }
+async function loadMine() { state.mine = state.me ? await api("/attendees/" + encodeURIComponent(state.me.id) + "/registrations") : []; }
+async function refresh() { await Promise.all([loadEvents(), loadMine()]); renderAll(); }
+
+// ---------- events view ----------
+function eventCard(e, reg) {
+  const w = when(e.dateTime);
+  const pct = Math.min(100, Math.round((e.registered / e.capacity) * 100));
+  const mine = reg || state.mine.find((r) => r.event.id === e.id);
+  let action;
+  if (mine) {
+    action = `<span class="status REG">REGISTERED</span>
+      <button class="btn danger small" data-cancel-reg="${esc(mine.id)}">Cancel registration</button>`;
+  } else if (e.status !== "OPEN") {
+    action = `<button class="btn" disabled>${e.status === "CLOSED" ? "Registration closed" : "Event canceled"}</button>`;
+  } else if (e.available <= 0) {
+    action = `<button class="btn" disabled>Full</button>`;
+  } else {
+    action = `<button class="btn" data-register="${esc(e.id)}">Register</button>`;
+  }
+  return `<article class="card">
+    <div class="date"><span class="m">${w.m}</span><span class="d">${w.d}</span><span class="t">${esc(w.t)}</span></div>
+    <div>
+      <h3>${esc(e.name)}</h3>
+      <p class="meta">${esc(e.location)} · <span class="status ${e.status}">${e.status}</span></p>
+      <p class="desc">${esc(e.description)}</p>
+      <div class="seats"><span>${e.registered} of ${e.capacity} registered</span><span>${Math.max(0, e.available)} left</span></div>
+      <div class="meter"><i class="${pct >= 85 ? "hot" : ""}" style="width:${pct}%"></i></div>
+      <div class="actions">${action}</div>
+    </div>
+  </article>`;
+}
+
+function renderEvents() {
+  const q = state.query.toLowerCase();
+  const list = state.events
+    .filter((e) => state.filter === "ALL" || e.status === "OPEN")
+    .filter((e) => !q || [e.name, e.location, e.description, e.id].some((s) => s.toLowerCase().includes(q)))
+    .sort((a, b) => a.dateTime.localeCompare(b.dateTime));
+  $("#event-grid").innerHTML = list.length ? list.map((e) => eventCard(e)).join("")
+    : `<div class="empty">No events match. Try "All events" or a different search.</div>`;
+}
+
+function renderMine() {
+  if (!state.me) {
+    $("#mine-lede").textContent = "Sign in to see the events you're registered for.";
+    $("#mine-grid").innerHTML = `<div class="empty"><button class="btn" id="mine-signin">Sign in</button></div>`;
+    $("#mine-signin").onclick = () => openSignIn();
+    return;
+  }
+  $("#mine-lede").textContent = `Signed in as ${state.me.firstName} ${state.me.lastName} (${state.me.id}).`;
+  const list = [...state.mine].sort((a, b) => a.event.dateTime.localeCompare(b.event.dateTime));
+  $("#mine-grid").innerHTML = list.length ? list.map((r) => eventCard(r.event, r)).join("")
+    : `<div class="empty">You haven't registered for anything yet. Browse the Events tab to find something.</div>`;
+}
+
+document.addEventListener("click", async (ev) => {
+  const reg = ev.target.closest("[data-register]");
+  const cancel = ev.target.closest("[data-cancel-reg]");
+  if (reg) {
+    const eventId = reg.dataset.register;
+    const go = async () => {
+      try {
+        await api("/registrations", { method: "POST", body: { attendeeId: state.me.id, eventId } });
+        toast("You're registered! See it under My events.");
+      } catch (e) { toast(e.message, true); }
+      await refresh();
+    };
+    if (!state.me) openSignIn(go); else go();
+  }
+  if (cancel) {
+    if (!confirm("Cancel this registration? Your seat will be released.")) return;
+    try {
+      await api("/registrations/" + encodeURIComponent(cancel.dataset.cancelReg) + "/cancel",
+        { method: "POST", body: { attendeeId: state.me.id } });
+      toast("Registration canceled.");
+    } catch (e) { toast(e.message, true); }
+    await refresh();
+  }
+});
+
+$("#q").addEventListener("input", (e) => { state.query = e.target.value; renderEvents(); });
+document.querySelectorAll("[data-filter]").forEach((b) => b.addEventListener("click", () => {
+  state.filter = b.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  renderEvents();
+}));
+
+// ---------- staff ----------
+async function unlockStaff(key) {
+  state.staffKey = key;
+  // Any admin-only GET verifies the key; use the first event's roster, or a harmless 404.
+  try {
+    await api("/events/__check__/attendees", { admin: true });
+  } catch (e) {
+    if (e.status === 401) { state.staffKey = ""; sessionStorage.removeItem("staffKey"); throw e; }
+  }
+  sessionStorage.setItem("staffKey", key);
+}
+
+$("#key-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  try { await unlockStaff($("#key").value.trim()); toast("Staff tools unlocked."); renderStaff(); }
+  catch (e) { toast(e.message, true); }
+});
+
+function renderStaff() {
+  const unlocked = Boolean(state.staffKey);
+  $("#key-panel").hidden = unlocked;
+  $("#staff-tools").hidden = !unlocked;
+  if (!unlocked) return;
+  const rows = [...state.events].sort((a, b) => a.dateTime.localeCompare(b.dateTime));
+  $("#staff-rows").innerHTML = rows.map((e) => `<tr>
+      <td><b>${esc(e.name)}</b><br><span class="meta">${esc(e.id)} · ${esc(e.location)}</span></td>
+      <td>${esc(when(e.dateTime).long)}</td>
+      <td>${e.registered} / ${e.capacity}</td>
+      <td><span class="status ${e.status}">${e.status}</span></td>
+      <td><div class="actions">
+        <button class="btn ghost small" data-roster="${esc(e.id)}">Attendees</button>
+        <button class="btn ghost small" data-edit="${esc(e.id)}" ${e.status === "CANCELED" ? "disabled" : ""}>Edit</button>
+        <button class="btn ghost small" data-close="${esc(e.id)}" ${e.status !== "OPEN" ? "disabled" : ""}>Close</button>
+        <button class="btn danger small" data-cancel-event="${esc(e.id)}" ${e.status === "CANCELED" ? "disabled" : ""}>Cancel</button>
+      </div></td></tr>`).join("") || `<tr><td colspan="5" class="meta">No events yet.</td></tr>`;
+}
+
+function resetEventForm() {
+  state.editing = null;
+  const f = $("#event-form");
+  f.reset();
+  f.id.disabled = false;
+  $("#event-form-title").textContent = "Create an event";
+  $("#event-submit").textContent = "Create event";
+  $("#event-reset").hidden = true;
+}
+$("#event-reset").onclick = resetEventForm;
+
+$("#event-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  const body = { id: f.id.value, name: f.name.value, description: f.description.value,
+    location: f.location.value, dateTime: f.dateTime.value, capacity: f.capacity.value };
+  try {
+    if (state.editing) {
+      await api("/events/" + encodeURIComponent(state.editing) + "/update", { method: "POST", body, admin: true });
+      toast("Event updated.");
+    } else {
+      await api("/events", { method: "POST", body, admin: true });
+      toast("Event created.");
+    }
+    resetEventForm();
+    await refresh();
+  } catch (e) { handleStaffError(e); }
+});
+
+function handleStaffError(e) {
+  if (e.status === 401) { state.staffKey = ""; sessionStorage.removeItem("staffKey"); renderStaff(); }
+  toast(e.message, true);
+}
+
+document.addEventListener("click", async (ev) => {
+  const t = ev.target.closest("[data-roster],[data-edit],[data-close],[data-cancel-event]");
+  if (!t) return;
+  try {
+    if (t.dataset.roster) {
+      const id = t.dataset.roster;
+      const e = state.events.find((x) => x.id === id);
+      const people = await api("/events/" + encodeURIComponent(id) + "/attendees", { admin: true });
+      $("#roster-title").textContent = e.name;
+      $("#roster-body").innerHTML = people.length
+        ? `<table><thead><tr><th>Name</th><th>ID</th><th>Email</th></tr></thead><tbody>${people.map((p) =>
+            `<tr><td>${esc(p.firstName)} ${esc(p.lastName)}</td><td>${esc(p.id)}</td><td><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></td></tr>`).join("")}</tbody></table>`
+        : `<p class="hint">Nobody has registered yet.</p>`;
+      $("#roster").showModal();
+    } else if (t.dataset.edit) {
+      const e = state.events.find((x) => x.id === t.dataset.edit);
+      const f = $("#event-form");
+      state.editing = e.id;
+      f.id.value = e.id; f.id.disabled = true;
+      f.name.value = e.name; f.location.value = e.location; f.description.value = e.description;
+      f.dateTime.value = e.dateTime.slice(0, 16); f.capacity.value = e.capacity;
+      $("#event-form-title").textContent = "Edit " + e.name;
+      $("#event-submit").textContent = "Save changes";
+      $("#event-reset").hidden = false;
+      f.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (t.dataset.close) {
+      if (!confirm("Close registration for this event? Students won't be able to sign up.")) return;
+      await api("/events/" + encodeURIComponent(t.dataset.close) + "/close", { method: "POST", admin: true });
+      toast("Registration closed."); await refresh();
+    } else if (t.dataset.cancelEvent) {
+      if (!confirm("Cancel this event? This cannot be undone.")) return;
+      await api("/events/" + encodeURIComponent(t.dataset.cancelEvent) + "/cancel", { method: "POST", admin: true });
+      toast("Event canceled."); await refresh();
+    }
+  } catch (e) { handleStaffError(e); }
+});
+
+// ---------- tabs ----------
+document.querySelectorAll("nav [data-view]").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("nav [data-view]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  ["events", "mine", "staff"].forEach((v) => ($("#view-" + v).hidden = v !== b.dataset.view));
+  location.hash = b.dataset.view;
+}));
+
+function renderAll() { renderWho(); renderEvents(); renderMine(); renderStaff(); }
+
+// ---------- start ----------
+(async function init() {
+  const saved = localStorage.getItem("attendeeId");
+  if (saved) { try { state.me = await api("/attendees/" + encodeURIComponent(saved)); } catch { localStorage.removeItem("attendeeId"); } }
+  try { await refresh(); } catch (e) { toast("Could not load events: " + e.message, true); }
+  const tab = document.querySelector(`nav [data-view="${location.hash.slice(1)}"]`);
+  if (tab) tab.click();
+})();
+</script>
+</body>
+</html>
