@@ -1,0 +1,10 @@
+org\howard\edu\lsp\project\model\AttendeeTest.class
+org\howard\edu\lsp\project\model\RegistrationTest.class
+org\howard\edu\lsp\project\service\AttendeeServiceTest.class
+org\howard\edu\lsp\project\service\RegistrationServiceTest.class
+org\howard\edu\lsp\project\EventRegistrationSystemTest.class
+org\howard\edu\lsp\project\TestClock.class
+org\howard\edu\lsp\project\model\EventTest.class
+org\howard\edu\lsp\project\service\EventServiceTest.class
+org\howard\edu\lsp\project\repository\InMemoryRepositoryTest.class
+org\howard\edu\lsp\project\web\WebServerTest.class

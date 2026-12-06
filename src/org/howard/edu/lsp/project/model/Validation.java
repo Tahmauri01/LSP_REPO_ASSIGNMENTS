@@ -1,6 +1,7 @@
 package org.howard.edu.lsp.project.model;
 
 import java.util.regex.Pattern;
+
 import org.howard.edu.lsp.project.exception.InvalidInputException;
 
 /**
@@ -9,7 +10,7 @@ import org.howard.edu.lsp.project.exception.InvalidInputException;
  * <p>Centralizing validation keeps the rules consistent and keeps each
  * domain class focused on its own behavior.</p>
  */
-public class Validation {
+public final class Validation {
 
     /** A deliberately simple email pattern: something@something.tld. */
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
@@ -47,6 +48,21 @@ public class Validation {
     public static <T> T requireNonNull(T value, String fieldName) {
         if (value == null) {
             throw new InvalidInputException(fieldName + " is required.");
+        }
+        return value;
+    }
+
+    /**
+     * Ensures an integer is strictly positive.
+     *
+     * @param value the value to check
+     * @param fieldName the field name used in the error message
+     * @return the same value
+     * @throws InvalidInputException if the value is zero or negative
+     */
+    public static int requirePositive(int value, String fieldName) {
+        if (value <= 0) {
+            throw new InvalidInputException(fieldName + " must be greater than zero.");
         }
         return value;
     }

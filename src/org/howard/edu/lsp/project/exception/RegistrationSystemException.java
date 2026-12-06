@@ -9,8 +9,9 @@ package org.howard.edu.lsp.project.exception;
  * every call, but each specific subclass documents exactly which rule was
  * violated, allowing callers (and tests) to react precisely.</p>
  */
-public class RegistrationSystemException {
+public class RegistrationSystemException extends RuntimeException {
 
+    /** Serialization version. */
     private static final long serialVersionUID = 1L;
 
     /**

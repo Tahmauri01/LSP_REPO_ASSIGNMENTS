@@ -15,8 +15,7 @@ import org.howard.edu.lsp.project.model.Identifiable;
  *
  * @param <T> the type of object stored
  */
-
-public class Repository {
+public interface Repository<T extends Identifiable> {
 
     /**
      * Stores a new object.

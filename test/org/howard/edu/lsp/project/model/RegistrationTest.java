@@ -49,4 +49,12 @@ class RegistrationTest {
     void equalityById() {
         Registration r1 = new Registration("R-1", attendee, event, NOW);
         Registration same = new Registration("R-1", attendee, event, NOW.plusHours(1));
-        Registration other = new Registration("R-2", attendee,
+        Registration other = new Registration("R-2", attendee, event, NOW);
+        assertEquals(r1, same);
+        assertEquals(r1.hashCode(), same.hashCode());
+        assertNotEquals(r1, other);
+        assertNotEquals(r1, "R-1");
+        assertEquals(r1, r1);
+        assertTrue(r1.toString().contains("A1 -> EV-1"));
+    }
+}

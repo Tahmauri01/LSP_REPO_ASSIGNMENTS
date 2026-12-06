@@ -180,5 +180,53 @@ class EventServiceTest {
     @DisplayName("The capacity check still applies when the ID is passed with extra spaces")
     void updateCapacityCheckIgnoresSpacesInId() {
         create("EV-1", 5);
-        system.attendees().createAttendee("A1", "A", "One",
+        system.attendees().createAttendee("A1", "A", "One", "a1@howard.edu");
+        system.attendees().createAttendee("A2", "A", "Two", "a2@howard.edu");
+        system.registrations().register("A1", "EV-1");
+        system.registrations().register("A2", "EV-1");
+        assertThrows(InvalidEventStateException.class,
+                () -> events.updateEvent(" EV-1 ", "n", "d", "l", NEXT_WEEK, 1));
+    }
 
+    @Test
+    @DisplayName("Invalid values on update are rejected")
+    void updateInvalidInput() {
+        create("EV-1", 5);
+        assertThrows(InvalidInputException.class, () -> events.updateEvent("EV-1", "n", "d", "l", NEXT_WEEK, 0));
+        assertThrows(InvalidInputException.class, () -> events.updateEvent("EV-1", "n", "d", "l", null, 5));
+        assertThrows(EventNotFoundException.class, () -> events.updateEvent("X", "n", "d", "l", NEXT_WEEK, 5));
+    }
+
+    // ---- Requirement 4: close ----
+
+    @Test
+    @DisplayName("closeEvent sets status to CLOSED")
+    void closeEvent() {
+        create("EV-1", 5);
+        assertEquals(EventStatus.CLOSED, events.closeEvent("EV-1").getStatus());
+        assertThrows(InvalidEventStateException.class, () -> events.closeEvent("EV-1"));
+        assertThrows(EventNotFoundException.class, () -> events.closeEvent("X"));
+    }
+
+    // ---- Requirement 5: cancel ----
+
+    @Test
+    @DisplayName("cancelEvent sets status to CANCELED")
+    void cancelEvent() {
+        create("EV-1", 5);
+        assertEquals(EventStatus.CANCELED, events.cancelEvent("EV-1").getStatus());
+        assertThrows(InvalidEventStateException.class, () -> events.cancelEvent("EV-1"));
+        assertThrows(EventNotFoundException.class, () -> events.cancelEvent("X"));
+    }
+
+    // ---- Seat counting ----
+
+    @Test
+    @DisplayName("Available seats equals capacity when nobody is registered")
+    void availableSeatsEmpty() {
+        create("EV-1", 7);
+        assertEquals(0, events.countActiveRegistrations("EV-1"));
+        assertEquals(7, events.getAvailableSeats("EV-1"));
+        assertThrows(EventNotFoundException.class, () -> events.getAvailableSeats("X"));
+    }
+}

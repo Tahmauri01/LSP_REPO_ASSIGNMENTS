@@ -16,9 +16,8 @@ import org.howard.edu.lsp.project.model.Identifiable;
  *
  * @param <T> the type of object stored
  */
+public class InMemoryRepository<T extends Identifiable> implements Repository<T> {
 
-public class InMemoryRepository {
-    
     /** Stored objects keyed by identifier, in insertion order. */
     private final Map<String, T> items = new LinkedHashMap<>();
 

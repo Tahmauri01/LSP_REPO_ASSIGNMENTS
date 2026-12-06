@@ -54,3 +54,10 @@ class AttendeeTest {
         Attendee same = new Attendee("A1", "Other", "Person", "o@howard.edu");
         Attendee other = new Attendee("A2", "Toni", "Morrison", "t@howard.edu");
         assertEquals(a, same);
+        assertEquals(a.hashCode(), same.hashCode());
+        assertNotEquals(a, other);
+        assertNotEquals(a, null);
+        assertEquals(a, a);
+        assertTrue(a.toString().contains("Toni Morrison"));
+    }
+}
