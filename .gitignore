@@ -25,5 +25,5 @@ replay_pid*
 
 bin/
 *.class
-lib/project/target/
+project/target/
 out/
