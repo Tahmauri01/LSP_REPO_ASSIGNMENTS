@@ -27,3 +27,4 @@ bin/
 *.class
 project/target/
 out/
+!project/LSP_Project.zip
