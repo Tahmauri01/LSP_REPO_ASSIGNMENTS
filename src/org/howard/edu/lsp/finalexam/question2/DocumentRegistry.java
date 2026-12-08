@@ -1,5 +1,47 @@
 package org.howard.edu.lsp.finalexam.question2;
 
-public class DocumentRegistry {
-    
+/**
+ * Singleton that keeps the application-wide count of generated documents.
+ * <p>
+ * The constructor is private, so application code cannot create more
+ * registries. The single instance is obtained with {@link #getInstance()}.
+ */
+public final class DocumentRegistry {
+
+    /** The one and only registry instance, created when the class is loaded. */
+    private static final DocumentRegistry INSTANCE = new DocumentRegistry();
+
+    /** Number of documents generated across the whole application. */
+    private int documentCount = 0;
+
+    /**
+     * Private constructor that prevents instantiation from outside this class.
+     */
+    private DocumentRegistry() {
+    }
+
+    /**
+     * Returns the single shared registry instance.
+     *
+     * @return the application-wide {@code DocumentRegistry}
+     */
+    public static DocumentRegistry getInstance() {
+        return INSTANCE;
+    }
+
+    /**
+     * Records that one document was generated successfully.
+     */
+    public synchronized void recordDocument() {
+        documentCount++;
+    }
+
+    /**
+     * Returns the number of documents generated across the application.
+     *
+     * @return the application-wide document count
+     */
+    public synchronized int getDocumentCount() {
+        return documentCount;
+    }
 }
